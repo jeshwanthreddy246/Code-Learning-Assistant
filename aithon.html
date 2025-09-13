@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Code Learning Assistant</title>
+<style>
+  body {
+    font-family: monospace, monospace; background: #f0f0f0; padding: 20px;
+  }
+  #editor, #output, #suggestions {
+    width: 100%; height: 200px; padding: 10px; margin-bottom: 20px; background: white; border-radius: 5px; border: 1px solid #ccc;
+    overflow-y: auto; white-space: pre-wrap; word-wrap: break-word;
+  }
+  button {
+    padding: 12px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;
+  }
+  button:hover {
+    background: #0056b3;
+  }
+  #exercises {
+    font-size: 14px; background: white; padding: 10px; border-radius: 5px; border: 1px solid #ccc;
+  }
+</style>
+</head>
+<body>
+
+<h1>Code Learning Assistant</h1>
+
+<textarea id="editor" placeholder="Write your JavaScript code here..."></textarea>
+<button onclick="runCode()">Run Code</button>
+
+<h3>Output:</h3>
+<pre id="output"></pre>
+
+<h3>Suggestions:</h3>
+<pre id="suggestions"></pre>
+
+<h3>Exercise:</h3>
+<div id="exercises"></div>
+
+<script>
+  const outputEl = document.getElementById('output');
+  const suggestionsEl = document.getElementById('suggestions');
+  const exercisesEl = document.getElementById('exercises');
+
+  function runCode() {
+    const code = document.getElementById('editor').value;
+    suggestionsEl.textContent = '';
+    outputEl.textContent = '';
+
+    // Capture console.log output
+    let consoleOutput = '';
+    const originalConsoleLog = console.log;
+    console.log = function(...args) {
+      consoleOutput += args.join(' ') + '\n';
+      originalConsoleLog.apply(console, args);
+    };
+
+    try {
+      eval(code);
+      outputEl.textContent = consoleOutput || 'Code executed with no output';
+
+      if (code.includes('for(') && !code.includes('}')) {
+        suggestionsEl.textContent += 'Did you forget to close a block with }?\n';
+      }
+      if (code.includes('console.log') && !code.includes('(')) {
+        suggestionsEl.textContent += 'Check your console.log syntax\n';
+      }
+      generateExercise(code);
+    } catch (err) {
+      outputEl.textContent = 'Error: ' + err.message;
+      suggestionsEl.textContent = 'Check syntax and variable names carefully.';
+    }
+
+    // Restore original console.log
+    console.log = originalConsoleLog;
+  }
+
+  function generateExercise(code) {
+    if (code.includes('function')) {
+      exercisesEl.textContent = 'Exercise: Try modifying the function to accept an extra parameter and use it in the calculation.';
+    } else {
+      exercisesEl.textContent = 'Exercise: Try writing a simple function that takes an input and returns its square.';
+    }
+  }
+</script>
+
+</body>
+</html>
